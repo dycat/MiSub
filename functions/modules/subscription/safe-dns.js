@@ -275,6 +275,17 @@ export function buildSingboxDnsConfig(raw, options = {}) {
     const domesticTag = domesticServers[0]?.tag || 'dns-cn-1';
     const foreignTag = foreignServers[0]?.tag || 'dns-foreign-1';
 
+    return {
+        strategy: 'prefer_ipv4',
+        servers: [...domesticServers, ...foreignServers],
+        rules: [
+            { rule_set: [SINGBOX_CN_RULE_SET], action: 'route', server: domesticTag },
+            { domain_suffix: ['.cn', '.lan', '.local'], action: 'route', server: domesticTag },
+        ],
+        final: foreignTag,
+    };
+}
+
 export function cloneDnsPolicy(raw, options = {}) {
     return cloneResolverPolicy(resolveDnsPolicy(raw, options));
 }
